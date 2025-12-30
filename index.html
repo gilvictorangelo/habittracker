@@ -1,0 +1,3168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cembranis</title>
+    <style>
+        /* Netflix-inspired Login */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Helvetica Neue', Helvetica, Arial, sans-serif;
+            background: #000;
+            color: #fff;
+        }
+        
+        #password-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 10000;
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+        
+        .login-container {
+            max-width: 450px;
+            width: 90%;
+            padding: 60px 68px 40px;
+            background: rgba(0, 0, 0, 0.75);
+            border-radius: 4px;
+        }
+        
+        .login-title {
+            color: #fff;
+            font-size: 32px;
+            font-weight: 700;
+            margin-bottom: 28px;
+        }
+        
+        .login-form {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        #password-input {
+            height: 50px;
+            background: #333;
+            border: none;
+            border-radius: 4px;
+            color: #fff;
+            padding: 0 20px;
+            font-size: 16px;
+        }
+        
+        #password-input::placeholder {
+            color: #8c8c8c;
+        }
+        
+        #password-btn {
+            height: 50px;
+            background: #e50914;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            margin-top: 24px;
+        }
+        
+        #password-btn:hover {
+            background: #f40612;
+        }
+        
+        #password-message {
+            color: #e50914;
+            min-height: 24px;
+            margin-top: 8px;
+            font-size: 14px;
+        }
+
+        /* Shake animation */
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+        
+        /* Main App */
+        #app-container {
+            display: none;
+            min-height: 100vh;
+        }
+        
+        /* Header */
+        .app-header {
+            background: #0d0d0d;
+            border-bottom: 1px solid #333;
+            padding: 20px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .app-header h1 {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        
+        #logout-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* Navigation */
+        .app-nav {
+            background: #1a1a1a;
+            border-bottom: 1px solid #333;
+            padding: 0 40px;
+            display: flex;
+            gap: 2px;
+            overflow-x: auto;
+        }
+        
+        .nav-btn {
+            padding: 16px 24px;
+            color: #b3b3b3;
+            text-decoration: none;
+            font-weight: 500;
+            transition: color 0.2s;
+            white-space: nowrap;
+        }
+        
+        .nav-btn:hover {
+            color: #fff;
+        }
+        
+        .nav-btn.active {
+            color: #fff;
+            background: #333;
+            border-bottom: 3px solid #e50914;
+        }
+        
+        /* Main Content */
+        .app-main {
+            background: #0d0d0d;
+            min-height: calc(100vh - 140px);
+            padding: 40px;
+        }
+        
+        .page {
+            display: none;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        /* Dashboard - 270towin inspired */
+        .dashboard-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        
+        .dashboard-title {
+            font-size: 24px;
+            color: #fff;
+        }
+        
+        .date-selector {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+        
+        .date-picker {
+            background: #333;
+            border: 1px solid #555;
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        
+        .today-btn {
+            background: #e50914;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #333;
+        }
+        
+        .stat-label {
+            color: #b3b3b3;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 8px;
+        }
+        
+        .stat-number {
+            color: #fff;
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+        
+        .stat-percentage {
+            color: #808080;
+            font-size: 14px;
+        }
+        
+        .yes-stat { border-top: 4px solid #2563eb; }
+        .no-stat { border-top: 4px solid #dc2626; }
+        .na-stat { border-top: 4px solid #ca8a04; }
+        .undecided-stat { border-top: 4px solid #6b7280; }
+        
+        /* 270towin Style Progress Bar */
+        .progress-section {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 30px;
+            border: 1px solid #333;
+            margin-bottom: 40px;
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+        
+        .progress-title {
+            color: #fff;
+            font-size: 18px;
+        }
+        
+        .progress-percentage {
+            color: #16a34a;
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .progress-bar-container {
+            position: relative;
+            height: 20px;
+            background: transparent;
+            margin: 20px 0;
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .progress-bar-270 {
+            display: flex;
+            height: 100%;
+            width: 100%;
+            position: relative;
+        }
+        
+        .progress-segment {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .progress-yesterday {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+            width: 100%;
+            z-index: 1;
+        }
+        
+        .yesterday-yes {
+            background: rgba(37, 99, 235, 0.4);
+            position: absolute;
+            height: 100%;
+        }
+        
+        .yesterday-no {
+            background: rgba(220, 38, 38, 0.4);
+            position: absolute;
+            height: 100%;
+        }
+        
+        .yesterday-na {
+            background: rgba(202, 138, 4, 0.4);
+            position: absolute;
+            height: 100%;
+        }
+        
+        .progress-today {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            height: 100%;
+            width: 100%;
+        }
+        
+        .progress-yes {
+            background: linear-gradient(90deg, #2563eb, #1d4ed8);
+        }
+        
+        .progress-no {
+            background: linear-gradient(90deg, #dc2626, #b91c1c);
+        }
+        
+        .progress-na {
+            background: linear-gradient(90deg, #ca8a04, #a16207);
+        }
+        
+        .progress-undecided {
+            background: #4b5563;
+        }
+        
+        .progress-change-yes-to-no {
+            background: linear-gradient(90deg, rgba(37, 99, 235, 0.6), rgba(220, 38, 38, 0.8));
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .progress-change-yes-to-no::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: repeating-linear-gradient(
+                45deg,
+                transparent,
+                transparent 2px,
+                rgba(255, 255, 255, 0.1) 2px,
+                rgba(255, 255, 255, 0.1) 4px
+            );
+        }
+        
+        .progress-labels-270 {
+            display: flex;
+            justify-content: space-between;
+            color: #b3b3b3;
+            font-size: 14px;
+            margin-top: 10px;
+        }
+        
+        .progress-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        
+        .progress-label-count {
+            font-weight: bold;
+            color: #fff;
+            font-size: 16px;
+            margin-top: 5px;
+        }
+        
+        /* Tracker Page */
+        .tracker-header {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 24px;
+            margin-bottom: 30px;
+            border: 1px solid #333;
+        }
+        
+        .tracker-title {
+            color: #fff;
+            font-size: 20px;
+            margin-bottom: 16px;
+        }
+        
+        .tracker-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .date-display {
+            color: #b3b3b3;
+            font-size: 16px;
+        }
+        
+        .selection-boxes {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .selection-box {
+            width: 100px;
+            height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            border-radius: 6px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .selection-box.active {
+            border-color: #fff;
+            transform: scale(1.05);
+        }
+        
+        .box-yes {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .box-no {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .box-na {
+            background: #ca8a04;
+            color: white;
+        }
+        
+        .option-label {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .option-key {
+            font-size: 12px;
+            opacity: 0.8;
+            margin-top: 4px;
+        }
+        
+        #save-btn {
+            background: #16a34a;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        /* Categories */
+        .categories-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+        }
+        
+        .category-card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #333;
+        }
+        
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .category-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .category-score {
+            font-weight: 700;
+            font-size: 18px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .category-score.yes-winning {
+            color: #2563eb;
+        }
+        
+        .category-score.no-winning {
+            color: #dc2626;
+        }
+        
+        .category-score.tie {
+            color: #ca8a04;
+        }
+        
+        .task-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .task-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            background: #0d0d0d;
+            border-radius: 6px;
+            border-left: 3px solid transparent;
+            transition: border-left-color 0.3s ease;
+        }
+        
+        .task-item.active {
+            background: #1a1a1a;
+        }
+        
+        /* Previous day vote indicator colors */
+        .task-item.active.previous-yes {
+            border-left-color: #2563eb;
+        }
+        
+        .task-item.active.previous-no {
+            border-left-color: #dc2626;
+        }
+        
+        .task-item.active.previous-na {
+            border-left-color: #ca8a04;
+        }
+        
+        .task-item.active.previous-undecided {
+            border-left-color: #6b7280;
+        }
+        
+        .task-content {
+            flex: 1;
+        }
+        
+        .task-letter {
+            color: #b3b3b3;
+            font-weight: 600;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .task-text {
+            color: #fff;
+            font-size: 14px;
+            line-height: 1.5;
+        }
+        
+        .task-controls {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .option-btn {
+            width: 60px;
+            height: 36px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 2px solid #333;
+            border-radius: 4px;
+            background: transparent;
+            color: #b3b3b3;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .option-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .option-btn.active {
+            color: white;
+        }
+        
+        .yes-btn.active {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
+        
+        .no-btn.active {
+            background: #dc2626;
+            border-color: #dc2626;
+        }
+        
+        .na-btn.active {
+            background: #ca8a04;
+            border-color: #ca8a04;
+        }
+        
+        /* History Page */
+        .history-container {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 30px;
+            border: 1px solid #333;
+        }
+        
+        .history-header {
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .history-title {
+            color: #fff;
+            font-size: 20px;
+        }
+        
+        .history-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .history-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        .view-btn {
+            background: #2563eb;
+            color: white;
+        }
+        
+        .edit-btn {
+            background: #ca8a04;
+            color: white;
+        }
+        
+        .load-btn {
+            background: #16a34a;
+            color: white;
+        }
+        
+        .delete-btn {
+            background: #dc2626;
+            color: white;
+        }
+        
+        .history-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+            gap: 16px;
+        }
+        
+        .history-card {
+            background: #0d0d0d;
+            border-radius: 6px;
+            padding: 20px;
+            border: 1px solid #333;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        
+        .history-card:hover {
+            border-color: #555;
+        }
+        
+        .history-date {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 12px;
+        }
+        
+        .history-stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+        }
+        
+        .history-stat {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            flex: 1;
+        }
+        
+        .stat-count {
+            font-size: 18px;
+            font-weight: bold;
+        }
+        
+        .stat-percent {
+            font-size: 12px;
+            margin-top: 4px;
+        }
+        
+        .yes-percent { color: #6b7280; }
+        .no-percent { color: #6b7280; }
+        .na-percent { color: #6b7280; }
+        
+        .yes-percent.winning { color: #2563eb; }
+        .no-percent.winning { color: #dc2626; }
+        .na-percent.winning { color: #ca8a04; }
+        
+        .history-score {
+            color: #16a34a;
+            font-size: 24px;
+            font-weight: 700;
+            margin-top: 12px;
+            text-align: center;
+        }
+        
+        /* Statistics Page */
+        .stats-page-title {
+            color: #fff;
+            font-size: 24px;
+            margin-bottom: 30px;
+        }
+        
+        .stats-period-selector {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+        
+        .period-btn {
+            padding: 10px 20px;
+            background: #333;
+            color: #b3b3b3;
+            border: 1px solid #555;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .period-btn.active {
+            background: #e50914;
+            color: white;
+            border-color: #e50914;
+        }
+        
+        .stats-grid-large {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 30px;
+            margin-bottom: 40px;
+        }
+        
+        .stat-chart {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 30px;
+            border: 1px solid #333;
+        }
+        
+        .chart-title {
+            color: #fff;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+        
+        .chart-bar {
+            display: flex;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+        
+        .chart-label {
+            width: 120px;
+            color: #b3b3b3;
+            font-size: 14px;
+        }
+        
+        .chart-value {
+            flex: 1;
+            height: 30px;
+            background: #333;
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .chart-fill {
+            height: 100%;
+            position: absolute;
+            left: 0;
+            top: 0;
+        }
+        
+        .fill-yes { background: #2563eb; }
+        .fill-no { background: #dc2626; }
+        .fill-na { background: #ca8a04; }
+        
+        .chart-percentage {
+            width: 60px;
+            text-align: right;
+            color: #fff;
+            font-size: 14px;
+            margin-left: 12px;
+        }
+        
+        /* Performance Analysis Page */
+        .analysis-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .analysis-title {
+            color: #fff;
+            font-size: 24px;
+        }
+        
+        .analysis-controls {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .analysis-btn {
+            padding: 10px 20px;
+            background: #333;
+            color: #b3b3b3;
+            border: 1px solid #555;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+        
+        .analysis-btn.active {
+            background: #e50914;
+            color: white;
+            border-color: #e50914;
+        }
+        
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 24px;
+        }
+        
+        .analysis-card {
+            background: #1a1a1a;
+            border-radius: 8px;
+            padding: 20px;
+            border: 1px solid #333;
+            position: relative;
+        }
+        
+        .analysis-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid #333;
+        }
+        
+        .analysis-card-title {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+        }
+        
+        .analysis-percentage {
+            font-weight: 700;
+            font-size: 18px;
+            min-width: 60px;
+            text-align: center;
+        }
+        
+        .analysis-percentage.yes-leading {
+            color: #2563eb;
+        }
+        
+        .analysis-percentage.no-leading {
+            color: #dc2626;
+        }
+        
+        .analysis-percentage.na-leading {
+            color: #ca8a04;
+        }
+        
+        .analysis-list {
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        
+        .analysis-item {
+            background: #0d0d0d;
+            border-radius: 6px;
+            padding: 16px;
+            position: relative;
+        }
+        
+        .analysis-text {
+            color: #fff;
+            font-size: 14px;
+            margin-bottom: 12px;
+            line-height: 1.5;
+            padding-right: 70px;
+        }
+        
+        .analysis-bars {
+            display: flex;
+            height: 10px;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 8px;
+        }
+        
+        .analysis-bar {
+            height: 100%;
+            transition: all 0.3s ease;
+        }
+        
+        .analysis-yes {
+            background: #2563eb;
+        }
+        
+        .analysis-no {
+            background: #dc2626;
+        }
+        
+        .analysis-na {
+            background: #ca8a04;
+        }
+        
+        .analysis-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #b3b3b3;
+            margin-top: 5px;
+        }
+        
+        .analysis-stat {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        
+        .analysis-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+        
+        .dot-yes { background: #2563eb; }
+        .dot-no { background: #dc2626; }
+        .dot-na { background: #ca8a04; }
+        
+        /* Pie Chart Styling */
+        .analysis-pie-chart {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: conic-gradient(
+                #2563eb 0% var(--yes-percent),
+                #dc2626 var(--yes-percent) calc(var(--yes-percent) + var(--no-percent)),
+                #ca8a04 calc(var(--yes-percent) + var(--no-percent)) 100%
+            );
+            z-index: 2;
+        }
+        
+        .analysis-pie-center {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            width: 30px;
+            height: 30px;
+            background: #1a1a1a;
+            border-radius: 50%;
+            z-index: 3;
+        }
+        
+        /* Task letters */
+        .task-letter-holder {
+            position: absolute;
+            top: 16px;
+            left: 16px;
+            color: #b3b3b3;
+            font-weight: 600;
+            font-size: 14px;
+        }
+        
+        /* Keyboard Navigation Hints */
+        .keyboard-hints {
+            background: #1a1a1a;
+            border-radius: 6px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 1px solid #333;
+            font-size: 14px;
+            color: #b3b3b3;
+        }
+        
+        .keyboard-hints h3 {
+            color: #fff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        
+        .keyboard-hints ul {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .keyboard-hints li {
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .keyboard-hints kbd {
+            background: #333;
+            padding: 2px 6px;
+            border-radius: 3px;
+            margin-right: 8px;
+            font-family: monospace;
+            font-size: 12px;
+            min-width: 30px;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .stats-grid {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .stats-grid-large {
+                grid-template-columns: 1fr;
+            }
+            
+            .analysis-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .app-main {
+                padding: 20px;
+            }
+            
+            .app-header {
+                padding: 20px;
+            }
+            
+            .app-nav {
+                padding: 0 20px;
+                overflow-x: auto;
+            }
+            
+            .nav-btn {
+                padding: 16px 16px;
+                white-space: nowrap;
+            }
+            
+            .selection-boxes {
+                gap: 10px;
+            }
+            
+            .selection-box {
+                width: 80px;
+                height: 60px;
+            }
+            
+            .categories-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .tracker-controls {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+            
+            .analysis-header {
+                flex-direction: column;
+                gap: 20px;
+                align-items: stretch;
+            }
+            
+            .analysis-text {
+                padding-right: 0;
+            }
+            
+            .analysis-pie-chart {
+                position: relative;
+                top: 0;
+                right: 0;
+                margin: 0 auto 10px;
+            }
+            
+            .task-letter-holder {
+                position: relative;
+                top: 0;
+                left: 0;
+                margin-bottom: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Netflix-inspired Login Screen -->
+    <div id="password-screen">
+        <div class="login-container">
+            <h1 class="login-title">Cembranis</h1>
+            <div class="login-form">
+                <input type="password" 
+                       id="password-input" 
+                       placeholder="Enter Password"
+                       autocomplete="off"
+                       autofocus>
+                <button id="password-btn">Enter</button>
+                <div id="password-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="app-container">
+        <!-- Header -->
+        <header class="app-header">
+            <h1>Cembranis</h1>
+            <button id="logout-btn">Logout</button>
+        </header>
+
+        <!-- Navigation -->
+        <nav class="app-nav">
+            <a href="#" class="nav-btn active" data-page="dashboard">Dashboard</a>
+            <a href="#" class="nav-btn" data-page="tracker">Tracker</a>
+            <a href="#" class="nav-btn" data-page="history">History</a>
+            <a href="#" class="nav-btn" data-page="stats">Statistics</a>
+            <a href="#" class="nav-btn" data-page="analysis">Analysis</a>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="app-main">
+            <!-- Dashboard Page -->
+            <div id="dashboard-page" class="page active">
+                <div class="dashboard-header">
+                    <h2 class="dashboard-title">Today</h2>
+                    <div class="date-selector">
+                        <input type="date" id="date-picker" class="date-picker">
+                        <button id="today-btn" class="today-btn">Today</button>
+                    </div>
+                </div>
+
+                <div class="stats-grid">
+                    <div class="stat-card yes-stat">
+                        <div class="stat-label">Yes</div>
+                        <div class="stat-number" id="count-yes">0</div>
+                        <div class="stat-percentage" id="percent-yes">0%</div>
+                    </div>
+                    <div class="stat-card no-stat">
+                        <div class="stat-label">No</div>
+                        <div class="stat-number" id="count-no">0</div>
+                        <div class="stat-percentage" id="percent-no">0%</div>
+                    </div>
+                    <div class="stat-card na-stat">
+                        <div class="stat-label">N/A</div>
+                        <div class="stat-number" id="count-na">0</div>
+                        <div class="stat-percentage" id="percent-na">0%</div>
+                    </div>
+                    <div class="stat-card undecided-stat">
+                        <div class="stat-label">UNDECIDED</div>
+                        <div class="stat-number" id="count-undecided">75</div>
+                        <div class="stat-percentage" id="percent-undecided">100%</div>
+                    </div>
+                </div>
+
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-title">Overall Progress</div>
+                        <div class="progress-percentage" id="overall-percent">0%</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-270" id="progress-bar-270">
+                            <!-- Segments will be added dynamically -->
+                        </div>
+                    </div>
+                    <div class="progress-labels-270">
+                        <div class="progress-label">
+                            <span>YES</span>
+                            <span class="progress-label-count" id="label-yes">0</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>N/A</span>
+                            <span class="progress-label-count" id="label-na">0</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>UNDECIDED</span>
+                            <span class="progress-label-count" id="label-undecided">75</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>NO</span>
+                            <span class="progress-label-count" id="label-no">0</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tracker Page -->
+            <div id="tracker-page" class="page">
+                <div class="tracker-header">
+                    <h2 class="tracker-title">Daily Tracker</h2>
+                    <div class="tracker-controls">
+                        <div class="date-display" id="tracker-date">Date: Loading...</div>
+                        <div class="selection-boxes">
+                            <div class="selection-box box-yes active" data-value="YES">
+                                <div class="option-label">YES</div>
+                                <div class="option-key">Blue</div>
+                            </div>
+                            <div class="selection-box box-no" data-value="NO">
+                                <div class="option-label">NO</div>
+                                <div class="option-key">Red</div>
+                            </div>
+                            <div class="selection-box box-na" data-value="N/A">
+                                <div class="option-label">N/A</div>
+                                <div class="option-key">Yellow</div>
+                            </div>
+                        </div>
+                        <button id="save-btn">Save Progress</button>
+                    </div>
+                </div>
+
+                <div id="categories-container" class="categories-container">
+                    <!-- Tasks loaded dynamically -->
+                </div>
+
+                <!-- Keyboard Navigation Hints -->
+                <div class="keyboard-hints">
+                    <h3>Keyboard Navigation</h3>
+                    <ul>
+                        <li><kbd>↑</kbd> <kbd>↓</kbd> Navigate between tasks</li>
+                        <li><kbd>1</kbd> Set to YES</li>
+                        <li><kbd>2</kbd> Set to NO</li>
+                        <li><kbd>3</kbd> Set to N/A</li>
+                        <li><kbd>4</kbd> Remove vote (set to undecided)</li>
+                        <li><kbd>Tab</kbd> Navigate to next focusable element</li>
+                        <li><kbd>S</kbd> Save progress</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- History Page -->
+            <div id="history-page" class="page">
+                <div class="history-container">
+                    <div class="history-header">
+                        <h2 class="history-title">Progress History</h2>
+                        <div class="history-controls">
+                            <button class="history-btn view-btn" id="view-history">View</button>
+                            <button class="history-btn edit-btn" id="edit-history">Edit</button>
+                            <button class="history-btn load-btn" id="load-history">Load</button>
+                            <button class="history-btn delete-btn" id="delete-history">Delete</button>
+                        </div>
+                    </div>
+                    <div id="history-grid" class="history-grid">
+                        <!-- History cards loaded dynamically -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Statistics Page -->
+            <div id="stats-page" class="page">
+                <h2 class="stats-page-title">Performance Statistics</h2>
+                
+                <div class="stats-period-selector">
+                    <button class="period-btn active" data-period="weekly">Weekly</button>
+                    <button class="period-btn" data-period="monthly">Monthly</button>
+                    <button class="period-btn" data-period="yearly">Yearly</button>
+                </div>
+                
+                <div class="progress-section">
+                    <div class="progress-header">
+                        <div class="progress-title">Total Votes Overview</div>
+                        <div class="progress-percentage" id="stats-overall-percent">0%</div>
+                    </div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar-270" id="stats-progress-bar-270">
+                            <!-- Segments will be added dynamically -->
+                        </div>
+                    </div>
+                    <div class="progress-labels-270">
+                        <div class="progress-label">
+                            <span>YES</span>
+                            <span class="progress-label-count" id="stats-label-yes">0</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>N/A</span>
+                            <span class="progress-label-count" id="stats-label-na">0</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>UNDECIDED</span>
+                            <span class="progress-label-count" id="stats-label-undecided">0</span>
+                        </div>
+                        <div class="progress-label">
+                            <span>NO</span>
+                            <span class="progress-label-count" id="stats-label-no">0</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div id="statistics-grid" class="history-grid">
+                    <!-- Statistics cards loaded dynamically -->
+                </div>
+            </div>
+
+            <!-- Performance Analysis Page -->
+            <div id="analysis-page" class="page">
+                <div class="analysis-header">
+                    <h2 class="analysis-title">Performance Analysis</h2>
+                    <div class="analysis-controls">
+                        <button class="analysis-btn active" data-period="all">All Time</button>
+                        <button class="analysis-btn" data-period="recent">30 days</button>
+                        <button class="analysis-btn" data-period="weekly">7 days</button>
+                    </div>
+                </div>
+                
+                <div id="analysis-container" class="analysis-grid">
+                    <!-- Analysis cards will be loaded dynamically -->
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <script>
+        // ======================
+        // PASSWORD SYSTEM
+        // ======================
+        const PASSWORD = "Gilviccem.07";
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            const passwordScreen = document.getElementById('password-screen');
+            const passwordInput = document.getElementById('password-input');
+            const passwordBtn = document.getElementById('password-btn');
+            const passwordMessage = document.getElementById('password-message');
+            const appContainer = document.getElementById('app-container');
+            
+            passwordScreen.style.display = 'flex';
+            appContainer.style.display = 'none';
+            
+            setTimeout(() => {
+                passwordInput.focus();
+            }, 100);
+            
+            passwordBtn.addEventListener('click', function(e) {
+                e.preventDefault();
+                checkPassword();
+            });
+            
+            passwordInput.addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    checkPassword();
+                }
+            });
+            
+            function checkPassword() {
+                const enteredPassword = passwordInput.value.trim();
+                
+                if (enteredPassword === PASSWORD) {
+                    passwordMessage.textContent = 'Access granted!';
+                    passwordMessage.style.color = '#10b981';
+                    
+                    passwordScreen.style.opacity = '0';
+                    setTimeout(() => {
+                        passwordScreen.style.display = 'none';
+                        appContainer.style.display = 'block';
+                        initializeApp();
+                    }, 500);
+                    
+                } else {
+                    passwordMessage.textContent = 'Incorrect password';
+                    passwordMessage.style.color = '#e50914';
+                    
+                    passwordScreen.style.animation = 'none';
+                    void passwordScreen.offsetWidth;
+                    passwordScreen.style.animation = 'shake 0.5s';
+                    
+                    passwordInput.value = '';
+                    passwordInput.focus();
+                }
+            }
+        });
+
+        // ======================
+        // APPLICATION STATE
+        // ======================
+        let appState = {
+            currentDate: getPhilippineDate().toISOString().split('T')[0],
+            tasksData: {},
+            selectionMode: 'YES',
+            history: JSON.parse(localStorage.getItem('cembranis_history')) || {},
+            settings: JSON.parse(localStorage.getItem('cembranis_settings')) || {},
+            selectedHistoryDate: null,
+            keyboard: {
+                currentTaskIndex: 0,
+                isNavigatingTasks: true
+            },
+            previousDayVotes: {},
+            analysisData: {}
+        };
+
+        // ======================
+        // HELPER FUNCTIONS
+        // ======================
+        
+        function getPhilippineDate() {
+            const now = new Date();
+            const phTime = new Date(now.getTime() + (8 * 60 * 60 * 1000));
+            return phTime;
+        }
+        
+        function getPhilippineDateFromString(dateString) {
+            const date = new Date(dateString);
+            return new Date(date.getTime() + (8 * 60 * 60 * 1000));
+        }
+        
+        function formatDate(dateString) {
+            const date = getPhilippineDateFromString(dateString);
+            return date.toLocaleDateString('en-US', { 
+                weekday: 'short', 
+                year: 'numeric', 
+                month: 'short', 
+                day: 'numeric' 
+            });
+        }
+
+        function saveState() {
+            try {
+                const state = {
+                    currentDate: appState.currentDate,
+                    selectionMode: appState.selectionMode
+                };
+                localStorage.setItem('cembranis_state', JSON.stringify(state));
+            } catch (e) {
+                console.error('Error saving state:', e);
+            }
+        }
+
+        function getLeadingOption(yesPercent, noPercent, naPercent) {
+            const maxPercent = Math.max(yesPercent, noPercent, naPercent);
+            
+            if (maxPercent === yesPercent && yesPercent > 0) return { option: 'YES', percent: yesPercent };
+            if (maxPercent === noPercent && noPercent > 0) return { option: 'NO', percent: noPercent };
+            if (maxPercent === naPercent && naPercent > 0) return { option: 'N/A', percent: naPercent };
+            return { option: 'NONE', percent: 0 };
+        }
+
+        // ======================
+        // PERFORMANCE ANALYSIS FUNCTIONS
+        // ======================
+        function calculateAnalysisData(period = 'all') {
+            const historyEntries = Object.values(appState.history);
+            
+            if (historyEntries.length === 0) {
+                return {};
+            }
+            
+            // Filter entries based on period
+            let filteredEntries = historyEntries;
+            if (period === 'recent') {
+                const thirtyDaysAgo = new Date();
+                thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+                filteredEntries = historyEntries.filter(entry => {
+                    const entryDate = getPhilippineDateFromString(entry.date);
+                    return entryDate >= thirtyDaysAgo;
+                });
+            } else if (period === 'weekly') {
+                const weekAgo = new Date();
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                filteredEntries = historyEntries.filter(entry => {
+                    const entryDate = getPhilippineDateFromString(entry.date);
+                    return entryDate >= weekAgo;
+                });
+            }
+            
+            if (filteredEntries.length === 0) {
+                return {};
+            }
+            
+            // Initialize counters for each habit
+            const habitCounts = {};
+            
+            // Initialize structure
+            tasksStructure.forEach((category, categoryIndex) => {
+                category.tasks.forEach((task, taskIndex) => {
+                    const habitId = `${categoryIndex}-${taskIndex}`;
+                    
+                    habitCounts[habitId] = {
+                        id: habitId,
+                        category: category.title,
+                        text: task,
+                        yes: 0,
+                        no: 0,
+                        na: 0,
+                        total: 0
+                    };
+                });
+            });
+            
+            // Count votes from history
+            filteredEntries.forEach(entry => {
+                if (!entry.data) return;
+                
+                tasksStructure.forEach((category, categoryIndex) => {
+                    category.tasks.forEach((task, taskIndex) => {
+                        const habitId = `${categoryIndex}-${taskIndex}`;
+                        const taskId = `${category.id}-${taskIndex}`;
+                        const vote = entry.data[taskId];
+                        
+                        if (vote === 'YES') habitCounts[habitId].yes++;
+                        else if (vote === 'NO') habitCounts[habitId].no++;
+                        else if (vote === 'N/A') habitCounts[habitId].na++;
+                        
+                        habitCounts[habitId].total++;
+                    });
+                });
+            });
+            
+            // Calculate percentages
+            const analysisData = {};
+            
+            Object.values(habitCounts).forEach(habit => {
+                const totalVotes = habit.yes + habit.no + habit.na;
+                
+                if (totalVotes > 0) {
+                    analysisData[habit.id] = {
+                        ...habit,
+                        yesPercent: Math.round((habit.yes / totalVotes) * 100),
+                        noPercent: Math.round((habit.no / totalVotes) * 100),
+                        naPercent: Math.round((habit.na / totalVotes) * 100),
+                        totalVotes: totalVotes,
+                        totalVotesYes: habit.yes,
+                        totalVotesNo: habit.no,
+                        totalVotesNa: habit.na
+                    };
+                } else {
+                    analysisData[habit.id] = {
+                        ...habit,
+                        yesPercent: 0,
+                        noPercent: 0,
+                        naPercent: 0,
+                        totalVotes: 0,
+                        totalVotesYes: 0,
+                        totalVotesNo: 0,
+                        totalVotesNa: 0
+                    };
+                }
+            });
+            
+            return analysisData;
+        }
+
+        function loadAnalysisData() {
+            const period = document.querySelector('.analysis-btn.active')?.dataset.period || 'all';
+            const container = document.getElementById('analysis-container');
+            
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            const analysisData = calculateAnalysisData(period);
+            
+            if (Object.keys(analysisData).length === 0) {
+                container.innerHTML = `
+                    <div style="grid-column: 1 / -1; text-align: center; padding: 40px; color: #b3b3b3;">
+                        <h3>No Analysis Data Available</h3>
+                        <p>Track your habits for a few days to see performance analysis.</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            // Group by category
+            const categories = {};
+            
+            Object.values(analysisData).forEach(habit => {
+                const categoryKey = habit.category;
+                if (!categories[categoryKey]) {
+                    categories[categoryKey] = [];
+                }
+                categories[categoryKey].push(habit);
+            });
+            
+            // Create cards for each category
+            Object.entries(categories).forEach(([category, habits]) => {
+                const card = document.createElement('div');
+                card.className = 'analysis-card';
+                
+                const header = document.createElement('div');
+                header.className = 'analysis-card-header';
+                
+                const title = document.createElement('div');
+                title.className = 'analysis-card-title';
+                title.textContent = category;
+                
+                // Calculate category leading option
+                let categoryYes = 0, categoryNo = 0, categoryNa = 0, categoryTotal = 0;
+                habits.forEach(habit => {
+                    categoryYes += habit.yes;
+                    categoryNo += habit.no;
+                    categoryNa += habit.na;
+                    categoryTotal += habit.totalVotes;
+                });
+                
+                const categoryYesPercent = categoryTotal > 0 ? Math.round((categoryYes / categoryTotal) * 100) : 0;
+                const categoryNoPercent = categoryTotal > 0 ? Math.round((categoryNo / categoryTotal) * 100) : 0;
+                const categoryNaPercent = categoryTotal > 0 ? Math.round((categoryNa / categoryTotal) * 100) : 0;
+                
+                const leadingOption = getLeadingOption(categoryYesPercent, categoryNoPercent, categoryNaPercent);
+                
+                const percentageDiv = document.createElement('div');
+                percentageDiv.className = 'analysis-percentage';
+                
+                if (leadingOption.option === 'YES') {
+                    percentageDiv.classList.add('yes-leading');
+                    percentageDiv.textContent = `${leadingOption.percent}%`;
+                } else if (leadingOption.option === 'NO') {
+                    percentageDiv.classList.add('no-leading');
+                    percentageDiv.textContent = `${leadingOption.percent}%`;
+                } else if (leadingOption.option === 'N/A') {
+                    percentageDiv.classList.add('na-leading');
+                    percentageDiv.textContent = `${leadingOption.percent}%`;
+                } else {
+                    percentageDiv.textContent = '0%';
+                }
+                
+                header.appendChild(title);
+                header.appendChild(percentageDiv);
+                card.appendChild(header);
+                
+                // Add pie chart for category
+                const pieChart = document.createElement('div');
+                pieChart.className = 'analysis-pie-chart';
+                pieChart.style.setProperty('--yes-percent', `${categoryYesPercent}%`);
+                pieChart.style.setProperty('--no-percent', `${categoryNoPercent}%`);
+                
+                const pieCenter = document.createElement('div');
+                pieCenter.className = 'analysis-pie-center';
+                
+                pieChart.appendChild(pieCenter);
+                card.appendChild(pieChart);
+                
+                const analysisList = document.createElement('div');
+                analysisList.className = 'analysis-list';
+                
+                habits.forEach((habit, index) => {
+                    const analysisItem = document.createElement('div');
+                    analysisItem.className = 'analysis-item';
+                    
+                    // Add task letter (a, b, c, d, e)
+                    const letterHolder = document.createElement('div');
+                    letterHolder.className = 'task-letter-holder';
+                    letterHolder.textContent = String.fromCharCode(97 + index); // 97 = 'a' in ASCII
+                    
+                    const analysisText = document.createElement('div');
+                    analysisText.className = 'analysis-text';
+                    analysisText.textContent = habit.text.substring(3); // Remove "a. ", "b. ", etc.
+                    
+                    // Analysis bars - height reduced to half (10px instead of 20px)
+                    const barsContainer = document.createElement('div');
+                    barsContainer.className = 'analysis-bars';
+                    
+                    const yesBar = document.createElement('div');
+                    yesBar.className = 'analysis-bar analysis-yes';
+                    yesBar.style.width = `${habit.yesPercent}%`;
+                    yesBar.title = `${habit.yesPercent}% YES`;
+                    
+                    const noBar = document.createElement('div');
+                    noBar.className = 'analysis-bar analysis-no';
+                    noBar.style.width = `${habit.noPercent}%`;
+                    noBar.title = `${habit.noPercent}% NO`;
+                    
+                    const naBar = document.createElement('div');
+                    naBar.className = 'analysis-bar analysis-na';
+                    naBar.style.width = `${habit.naPercent}%`;
+                    naBar.title = `${habit.naPercent}% N/A`;
+                    
+                    barsContainer.appendChild(yesBar);
+                    barsContainer.appendChild(noBar);
+                    barsContainer.appendChild(naBar);
+                    
+                    // Statistics labels - show all three options with percentages and counts
+                    const statsContainer = document.createElement('div');
+                    statsContainer.className = 'analysis-stats';
+                    
+                    // Yes stats
+                    const yesStat = document.createElement('div');
+                    yesStat.className = 'analysis-stat';
+                    
+                    const yesDot = document.createElement('span');
+                    yesDot.className = 'analysis-dot dot-yes';
+                    
+                    const yesText = document.createElement('span');
+                    yesText.textContent = `${habit.yesPercent}% (${habit.totalVotesYes})`;
+                    
+                    yesStat.appendChild(yesDot);
+                    yesStat.appendChild(yesText);
+                    
+                    // No stats
+                    const noStat = document.createElement('div');
+                    noStat.className = 'analysis-stat';
+                    
+                    const noDot = document.createElement('span');
+                    noDot.className = 'analysis-dot dot-no';
+                    
+                    const noText = document.createElement('span');
+                    noText.textContent = `${habit.noPercent}% (${habit.totalVotesNo})`;
+                    
+                    noStat.appendChild(noDot);
+                    noStat.appendChild(noText);
+                    
+                    // NA stats
+                    const naStat = document.createElement('div');
+                    naStat.className = 'analysis-stat';
+                    
+                    const naDot = document.createElement('span');
+                    naDot.className = 'analysis-dot dot-na';
+                    
+                    const naText = document.createElement('span');
+                    naText.textContent = `${habit.naPercent}% (${habit.totalVotesNa})`;
+                    
+                    naStat.appendChild(naDot);
+                    naStat.appendChild(naText);
+                    
+                    statsContainer.appendChild(yesStat);
+                    statsContainer.appendChild(noStat);
+                    statsContainer.appendChild(naStat);
+                    
+                    analysisItem.appendChild(letterHolder);
+                    analysisItem.appendChild(analysisText);
+                    analysisItem.appendChild(barsContainer);
+                    analysisItem.appendChild(statsContainer);
+                    analysisList.appendChild(analysisItem);
+                });
+                
+                card.appendChild(analysisList);
+                container.appendChild(card);
+            });
+        }
+
+        // ======================
+        // PREVIOUS DAY VOTE FUNCTIONS
+        // ======================
+        function loadPreviousDayVotes() {
+            const today = getPhilippineDateFromString(appState.currentDate);
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayDateString = yesterday.toISOString().split('T')[0];
+            
+            appState.previousDayVotes = {};
+            
+            const yesterdaySaved = localStorage.getItem(`cembranis_data_${yesterdayDateString}`);
+            if (yesterdaySaved) {
+                try {
+                    const yesterdayData = JSON.parse(yesterdaySaved);
+                    
+                    tasksStructure.forEach(category => {
+                        category.tasks.forEach((_, taskIndex) => {
+                            const taskId = `${category.id}-${taskIndex}`;
+                            const status = yesterdayData[taskId] || 'UNDECIDED';
+                            appState.previousDayVotes[taskId] = status;
+                        });
+                    });
+                } catch (e) {
+                    console.error('Error parsing yesterday data:', e);
+                }
+            }
+        }
+
+        function getPreviousVoteColor(taskId) {
+            const previousVote = appState.previousDayVotes[taskId] || 'UNDECIDED';
+            
+            switch(previousVote) {
+                case 'YES': return 'previous-yes';
+                case 'NO': return 'previous-no';
+                case 'N/A': return 'previous-na';
+                default: return 'previous-undecided';
+            }
+        }
+
+        // ======================
+        // KEYBOARD NAVIGATION FUNCTIONS
+        // ======================
+        function initializeKeyboardNavigation() {
+            document.addEventListener('keydown', handleKeyboardNavigation);
+            
+            const trackerPage = document.getElementById('tracker-page');
+            if (trackerPage.classList.contains('active')) {
+                setTimeout(() => {
+                    focusFirstTask();
+                }, 100);
+            }
+        }
+
+        function handleKeyboardNavigation(e) {
+            if (!document.getElementById('tracker-page').classList.contains('active')) {
+                return;
+            }
+
+            const navigationKeys = ['ArrowUp', 'ArrowDown', '1', '2', '3', '4', 's', 'S'];
+            if (navigationKeys.includes(e.key)) {
+                e.preventDefault();
+            }
+
+            switch(e.key) {
+                case 'ArrowUp':
+                    navigateTasks(-1);
+                    break;
+                case 'ArrowDown':
+                    navigateTasks(1);
+                    break;
+                case '1':
+                    applySelection('YES');
+                    break;
+                case '2':
+                    applySelection('NO');
+                    break;
+                case '3':
+                    applySelection('N/A');
+                    break;
+                case '4':
+                    removeVote();
+                    break;
+                case 's':
+                case 'S':
+                    if (e.ctrlKey || e.metaKey) {
+                        saveProgress();
+                    }
+                    break;
+                case 'Tab':
+                    break;
+            }
+        }
+
+        function navigateTasks(direction) {
+            const tasks = document.querySelectorAll('.task-item');
+            if (tasks.length === 0) return;
+
+            tasks.forEach(task => {
+                task.classList.remove('active');
+                task.classList.remove('previous-yes', 'previous-no', 'previous-na', 'previous-undecided');
+            });
+            
+            appState.keyboard.currentTaskIndex += direction;
+            
+            if (appState.keyboard.currentTaskIndex < 0) {
+                appState.keyboard.currentTaskIndex = tasks.length - 1;
+            } else if (appState.keyboard.currentTaskIndex >= tasks.length) {
+                appState.keyboard.currentTaskIndex = 0;
+            }
+            
+            const currentTask = tasks[appState.keyboard.currentTaskIndex];
+            currentTask.classList.add('active');
+            
+            const taskId = currentTask.dataset.taskId;
+            const previousVoteClass = getPreviousVoteColor(taskId);
+            currentTask.classList.add(previousVoteClass);
+            
+            currentTask.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            
+            appState.keyboard.isNavigatingTasks = true;
+        }
+
+        function applySelection(selection) {
+            const selectionBoxes = document.querySelectorAll('.selection-box');
+            selectionBoxes.forEach(box => {
+                box.classList.remove('active');
+                if (box.getAttribute('data-value') === selection) {
+                    box.classList.add('active');
+                    appState.selectionMode = selection;
+                }
+            });
+            
+            const activeTask = document.querySelector('.task-item.active');
+            if (activeTask) {
+                selectOption(activeTask, selection);
+            }
+            
+            appState.keyboard.isNavigatingTasks = true;
+        }
+
+        function removeVote() {
+            const activeTask = document.querySelector('.task-item.active');
+            if (activeTask) {
+                activeTask.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.classList.remove('active');
+                });
+                
+                const taskId = activeTask.dataset.taskId;
+                saveTaskData(taskId, 'UNDECIDED');
+                
+                updateCategoryScores();
+                updateDashboard();
+            }
+        }
+
+        function focusFirstTask() {
+            const tasks = document.querySelectorAll('.task-item');
+            if (tasks.length > 0) {
+                tasks.forEach(task => {
+                    task.classList.remove('active');
+                    task.classList.remove('previous-yes', 'previous-no', 'previous-na', 'previous-undecided');
+                });
+                
+                tasks[0].classList.add('active');
+                const taskId = tasks[0].dataset.taskId;
+                const previousVoteClass = getPreviousVoteColor(taskId);
+                tasks[0].classList.add(previousVoteClass);
+                
+                appState.keyboard.currentTaskIndex = 0;
+                tasks[0].scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+            }
+        }
+
+        // ======================
+        // TASK DATA (75 items)
+        // ======================
+        const tasksStructure = [
+            {
+                id: 'health-exercise',
+                title: "I. PHYSICAL HEALTH - Exercise and Nutrition",
+                tasks: [
+                    "a. I strength train at the gym for at least 40 minutes daily",
+                    "b. I consume at least 100g of protein daily",
+                    "c. I consume under 2200 calories daily",
+                    "d. I sleep before 10pm daily",
+                    "e. I have learned a new high-protein recipe within the last 14 days"
+                ]
+            },
+            {
+                id: 'health-derma',
+                title: "I. PHYSICAL HEALTH - Derma and Dental",
+                tasks: [
+                    "a. I apply sunscreen before leaving the house",
+                    "b. I apply moisturizer and Biretix Duo daily",
+                    "c. I use an umbrella in direct sunlight",
+                    "d. I wash my face with cleanser twice daily",
+                    "e. I brush my teeth with fluoride toothpaste twice daily"
+                ]
+            },
+            {
+                id: 'health-presentation',
+                title: "I. PHYSICAL HEALTH - External Presentation",
+                tasks: [
+                    "a. I use deodorant and mouthwash before leaving my house",
+                    "b. I wear perfume before leaving my house",
+                    "c. I have bought a new piece of upper clothing within the last 14 days",
+                    "d. I have bought a new piece of lower clothing within the last 14 days",
+                    "e. I have trimmed my nails and facial hair within the last 20 days"
+                ]
+            },
+            {
+                id: 'pets-health',
+                title: "II. JOVI AND ELIO - Health",
+                tasks: [
+                    "a. I walk my dogs outside for at least 10 minutes each daily",
+                    "b. I brush my dogs' teeth daily",
+                    "c. My dogs are fed a high quality dog food twice daily",
+                    "d. I have given my dogs a dental chew treat within the last 3 days",
+                    "e. My dogs have not surpassed their booster and NexGuard schedules"
+                ]
+            },
+            {
+                id: 'pets-behavior',
+                title: "II. JOVI AND ELIO - Behavior",
+                tasks: [
+                    "a. I train my dogs for at least 3 minutes each daily",
+                    "b. I cradle my dogs for at least 10 minutes each daily",
+                    "c. My dogs only potty outside my bedroom",
+                    "d. I have taught my dog a new command within the last 30 days",
+                    "e. I have bought a new dog toy within the last 30 days"
+                ]
+            },
+            {
+                id: 'pets-presentation',
+                title: "II. JOVI AND ELIO - Presentation",
+                tasks: [
+                    "a. I comb Elio for at least 3 minutes daily",
+                    "b. I have bought Jovi new clothing or accessory within the last 14 days",
+                    "c. I have bought Elio new clothing or accessory within the last 14 days",
+                    "d. My dogs have showered within the last 20 days",
+                    "e. My dogs have had a full groom within the last 40 days"
+                ]
+            },
+            {
+                id: 'academics-lecture',
+                title: "III. ACADEMICS - Lecture",
+                tasks: [
+                    "a. I write at least 2 pages worth of notes during any class daily",
+                    "b. I ask at least one on topic question in class daily",
+                    "c. I sit in the first two rows in classes when possible",
+                    "d. I listen attentively during every class discussion",
+                    "e. I arrive on all my classes on time"
+                ]
+            },
+            {
+                id: 'academics-work',
+                title: "III. ACADEMICS - Assigned Work",
+                tasks: [
+                    "a. I update my academic calendar of all upcoming deadlines daily",
+                    "b. I do not use AI on any of my academic responsibilities",
+                    "c. I have studied for all my upcoming quizzes within the next 3 days",
+                    "d. I have completed all my assignment due in the next 3 days",
+                    "e. I have completed my part in all my projects due in the next 3 days"
+                ]
+            },
+            {
+                id: 'academics-study',
+                title: "III. ACADEMICS - Study",
+                tasks: [
+                    "a. I encode at least 100 words of academic notes daily",
+                    "b. I create at least 15 academic flashcards daily",
+                    "c. I verbally explain at least 5 pages of academic notes daily",
+                    "d. I study at least 30 academic flashcards daily",
+                    "e. I watch and understand a new and informational coding video daily"
+                ]
+            },
+            {
+                id: 'finance-management',
+                title: "IV. FINANCE - Financial Management",
+                tasks: [
+                    "a. I spend less than 300 on food and drinks daily",
+                    "b. I digitally track my expenses daily",
+                    "c. I have learned a new financial principle within the last 3 days",
+                    "d. I have read at least 10 pages of a financial book within the last 7 days",
+                    "e. I have deposited 1500 into my savings account within the last 10 days"
+                ]
+            },
+            {
+                id: 'finance-law',
+                title: "IV. FINANCE - Philippine Law",
+                tasks: [
+                    "a. I write an argumentative essay with at least 1000 words daily",
+                    "b. I have read at least 10 pages of the Civil Code within the last 7 days",
+                    "c. I have read at least 10 pages of the Penal Code within the last 7 days",
+                    "d. I have read at least 10 pages of the Constitution within the last 7 days",
+                    "e. I have read a new landmark case within the last 7 days"
+                ]
+            },
+            {
+                id: 'finance-interests',
+                title: "IV. FINANCE - Profitable Interests",
+                tasks: [
+                    "a. I read at least 3 news articles daily",
+                    "b. I have learned a new song on the piano within the last 7 days",
+                    "c. I have coded a new project within the last 7 days",
+                    "d. I have written a story with at least 1500 words within the last 7 days",
+                    "e. I have created a new painting on canvas within the last 7 days"
+                ]
+            },
+            {
+                id: 'living-rest',
+                title: "V. LIVING SPACE - Adequate Rest",
+                tasks: [
+                    "a. I sweep my bedroom daily",
+                    "b. I have at least 2 bowls of activated charcoal inside my bedroom",
+                    "c. I have changed my beddings within the last 7 days",
+                    "d. I have mopped my bedroom within the last 15 days",
+                    "e. I have cleaned my bedroom windows within the last 40 days"
+                ]
+            },
+            {
+                id: 'living-focus',
+                title: "V. LIVING SPACE - Heightened Focus",
+                tasks: [
+                    "a. I spend at least 5 minutes organizing my study desk daily",
+                    "b. I update my personal calendar of all upcoming schedules daily",
+                    "c. I have taken my bedroom trash out within the last 7 days",
+                    "d. I have bought a new school supply within the last 15 days",
+                    "e. I have bought a new furniture within the last 30 days"
+                ]
+            },
+            {
+                id: 'living-room',
+                title: "V. LIVING SPACE - Living Room",
+                tasks: [
+                    "a. I sweep my living room daily",
+                    "b. I have bought a new plant within the last 15 days",
+                    "c. I have mopped my open area within the last 15 days",
+                    "d. I have bought new decoration within the last 15 days",
+                    "e. I have cleaned my living room windows thoroughly within the last 15 days"
+                ]
+            }
+        ];
+
+        // ======================
+        // INITIALIZE APP
+        // ======================
+        function initializeApp() {
+            console.log("Initializing Cembranis app...");
+            
+            initializeKeyboardNavigation();
+            
+            const datePicker = document.getElementById('date-picker');
+            if (datePicker) {
+                datePicker.value = appState.currentDate;
+                
+                const today = getPhilippineDate().toISOString().split('T')[0];
+                datePicker.max = today;
+                
+                datePicker.addEventListener('change', function(e) {
+                    appState.currentDate = e.target.value;
+                    document.getElementById('tracker-date').textContent = `Date: ${formatDate(appState.currentDate)}`;
+                    loadPreviousDayVotes();
+                    loadTasks();
+                    updateDashboard();
+                    saveState();
+                });
+            }
+            
+            const todayBtn = document.getElementById('today-btn');
+            if (todayBtn) {
+                todayBtn.addEventListener('click', function() {
+                    const today = getPhilippineDate().toISOString().split('T')[0];
+                    if (datePicker) {
+                        datePicker.value = today;
+                        appState.currentDate = today;
+                        document.getElementById('tracker-date').textContent = `Date: ${formatDate(today)}`;
+                        loadPreviousDayVotes();
+                        loadTasks();
+                        updateDashboard();
+                        saveState();
+                    }
+                });
+            }
+            
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    
+                    const page = this.getAttribute('data-page');
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById(`${page}-page`).classList.add('active');
+                    
+                    if (page === 'tracker') {
+                        loadPreviousDayVotes();
+                        loadTasks();
+                        setTimeout(() => {
+                            focusFirstTask();
+                        }, 100);
+                    } else if (page === 'history') {
+                        loadHistory();
+                    } else if (page === 'stats') {
+                        loadStatistics();
+                    } else if (page === 'analysis') {
+                        loadAnalysisData();
+                    } else if (page === 'dashboard') {
+                        updateDashboard();
+                    }
+                });
+            });
+            
+            const logoutBtn = document.getElementById('logout-btn');
+            if (logoutBtn) {
+                logoutBtn.addEventListener('click', function() {
+                    if (confirm("Are you sure you want to logout?")) {
+                        const appContainer = document.getElementById('app-container');
+                        const passwordScreen = document.getElementById('password-screen');
+                        const passwordInput = document.getElementById('password-input');
+                        const passwordMessage = document.getElementById('password-message');
+                        
+                        appContainer.style.display = 'none';
+                        passwordScreen.style.display = 'flex';
+                        passwordScreen.style.opacity = '1';
+                        passwordInput.value = '';
+                        passwordMessage.textContent = '';
+                        passwordInput.focus();
+                    }
+                });
+            }
+            
+            document.querySelectorAll('.selection-box').forEach((box, index) => {
+                box.addEventListener('click', function() {
+                    document.querySelectorAll('.selection-box').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    appState.selectionMode = this.getAttribute('data-value');
+                    
+                    document.querySelectorAll('.task-item.active').forEach(task => {
+                        selectOption(task, appState.selectionMode);
+                    });
+                });
+            });
+            
+            const saveBtn = document.getElementById('save-btn');
+            if (saveBtn) {
+                saveBtn.addEventListener('click', saveProgress);
+            }
+            
+            const trackerDate = document.getElementById('tracker-date');
+            if (trackerDate) {
+                trackerDate.textContent = `Date: ${formatDate(appState.currentDate)}`;
+            }
+            
+            document.querySelectorAll('.period-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.period-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    loadStatistics();
+                });
+            });
+            
+            document.querySelectorAll('.analysis-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    document.querySelectorAll('.analysis-btn').forEach(b => b.classList.remove('active'));
+                    this.classList.add('active');
+                    loadAnalysisData();
+                });
+            });
+            
+            document.getElementById('view-history')?.addEventListener('click', viewSelectedHistory);
+            document.getElementById('edit-history')?.addEventListener('click', editSelectedHistory);
+            document.getElementById('load-history')?.addEventListener('click', loadSelectedHistory);
+            document.getElementById('delete-history')?.addEventListener('click', deleteSelectedHistory);
+            
+            if (document.getElementById('tracker-page')?.classList.contains('active')) {
+                loadPreviousDayVotes();
+                loadTasks();
+            }
+            
+            updateDashboard();
+        }
+
+        // ======================
+        // TASK MANAGEMENT
+        // ======================
+        function loadTasks() {
+            const container = document.getElementById('categories-container');
+            if (!container) return;
+            
+            container.innerHTML = '';
+            
+            const savedData = loadSavedData(appState.currentDate);
+            
+            tasksStructure.forEach((category) => {
+                const categoryDiv = document.createElement('div');
+                categoryDiv.className = 'category-card';
+                categoryDiv.dataset.categoryId = category.id;
+                
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'category-header';
+                
+                const titleSpan = document.createElement('span');
+                titleSpan.className = 'category-title';
+                titleSpan.textContent = category.title;
+                
+                const scoreSpan = document.createElement('span');
+                scoreSpan.className = 'category-score';
+                scoreSpan.textContent = '0/5';
+                
+                headerDiv.appendChild(titleSpan);
+                headerDiv.appendChild(scoreSpan);
+                categoryDiv.appendChild(headerDiv);
+                
+                const taskListDiv = document.createElement('div');
+                taskListDiv.className = 'task-list';
+                
+                category.tasks.forEach((taskText, taskIndex) => {
+                    const taskId = `${category.id}-${taskIndex}`;
+                    const savedStatus = savedData[taskId] || 'UNDECIDED';
+                    
+                    const taskDiv = document.createElement('div');
+                    taskDiv.className = 'task-item';
+                    taskDiv.dataset.taskId = taskId;
+                    
+                    taskDiv.addEventListener('click', function() {
+                        document.querySelectorAll('.task-item').forEach(t => {
+                            t.classList.remove('active');
+                            t.classList.remove('previous-yes', 'previous-no', 'previous-na', 'previous-undecided');
+                        });
+                        this.classList.add('active');
+                        
+                        const taskId = this.dataset.taskId;
+                        const previousVoteClass = getPreviousVoteColor(taskId);
+                        this.classList.add(previousVoteClass);
+                        
+                        const tasks = document.querySelectorAll('.task-item');
+                        appState.keyboard.currentTaskIndex = Array.from(tasks).indexOf(this);
+                        appState.keyboard.isNavigatingTasks = true;
+                    });
+                    
+                    const contentDiv = document.createElement('div');
+                    contentDiv.className = 'task-content';
+                    
+                    const textSpan = document.createElement('span');
+                    textSpan.className = 'task-text';
+                    textSpan.textContent = taskText;
+                    
+                    contentDiv.appendChild(textSpan);
+                    
+                    const controlsDiv = document.createElement('div');
+                    controlsDiv.className = 'task-controls';
+                    
+                    const yesBtn = document.createElement('button');
+                    yesBtn.className = `option-btn yes-btn ${savedStatus === 'YES' ? 'active' : ''}`;
+                    yesBtn.textContent = 'YES';
+                    yesBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectOption(taskDiv, 'YES');
+                    });
+                    
+                    const noBtn = document.createElement('button');
+                    noBtn.className = `option-btn no-btn ${savedStatus === 'NO' ? 'active' : ''}`;
+                    noBtn.textContent = 'NO';
+                    noBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectOption(taskDiv, 'NO');
+                    });
+                    
+                    const naBtn = document.createElement('button');
+                    naBtn.className = `option-btn na-btn ${savedStatus === 'N/A' ? 'active' : ''}`;
+                    naBtn.textContent = 'N/A';
+                    naBtn.addEventListener('click', (e) => {
+                        e.stopPropagation();
+                        selectOption(taskDiv, 'N/A');
+                    });
+                    
+                    controlsDiv.appendChild(yesBtn);
+                    controlsDiv.appendChild(noBtn);
+                    controlsDiv.appendChild(naBtn);
+                    
+                    taskDiv.appendChild(contentDiv);
+                    taskDiv.appendChild(controlsDiv);
+                    taskListDiv.appendChild(taskDiv);
+                });
+                
+                categoryDiv.appendChild(taskListDiv);
+                container.appendChild(categoryDiv);
+            });
+            
+            updateCategoryScores();
+            
+            appState.keyboard.currentTaskIndex = 0;
+            appState.keyboard.isNavigatingTasks = true;
+        }
+
+        function selectOption(taskDiv, option) {
+            taskDiv.querySelectorAll('.option-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            
+            let selectedBtn;
+            if (option === 'YES') {
+                selectedBtn = taskDiv.querySelector('.yes-btn');
+            } else if (option === 'NO') {
+                selectedBtn = taskDiv.querySelector('.no-btn');
+            } else if (option === 'N/A') {
+                selectedBtn = taskDiv.querySelector('.na-btn');
+            }
+            
+            if (selectedBtn) {
+                selectedBtn.classList.add('active');
+                
+                const taskId = taskDiv.dataset.taskId;
+                saveTaskData(taskId, option);
+                
+                updateCategoryScores();
+                updateDashboard();
+            }
+        }
+
+        function saveTaskData(taskId, status) {
+            if (!appState.tasksData[appState.currentDate]) {
+                appState.tasksData[appState.currentDate] = {};
+            }
+            appState.tasksData[appState.currentDate][taskId] = status;
+            saveState();
+        }
+
+        function loadSavedData(date) {
+            if (appState.tasksData[date]) {
+                return appState.tasksData[date];
+            }
+            
+            const saved = localStorage.getItem(`cembranis_data_${date}`);
+            if (saved) {
+                try {
+                    appState.tasksData[date] = JSON.parse(saved);
+                    return appState.tasksData[date];
+                } catch (e) {
+                    console.error('Error loading saved data:', e);
+                }
+            }
+            
+            return {};
+        }
+
+        function updateCategoryScores() {
+            const savedData = loadSavedData(appState.currentDate);
+            
+            tasksStructure.forEach(category => {
+                const categoryDiv = document.querySelector(`[data-category-id="${category.id}"]`);
+                if (!categoryDiv) return;
+                
+                let yesCount = 0;
+                let noCount = 0;
+                let naCount = 0;
+                let totalTasks = category.tasks.length;
+                
+                category.tasks.forEach((_, taskIndex) => {
+                    const taskId = `${category.id}-${taskIndex}`;
+                    const status = savedData[taskId] || 'UNDECIDED';
+                    
+                    if (status === 'YES') yesCount++;
+                    else if (status === 'NO') noCount++;
+                    else if (status === 'N/A') naCount++;
+                });
+                
+                const scoreSpan = categoryDiv.querySelector('.category-score');
+                if (scoreSpan) {
+                    const winningVote = getWinningVote(yesCount, noCount, naCount);
+                    
+                    scoreSpan.className = 'category-score';
+                    if (winningVote === 'YES') {
+                        scoreSpan.classList.add('yes-winning');
+                        scoreSpan.textContent = `${yesCount}/5`;
+                    } else if (winningVote === 'NO') {
+                        scoreSpan.classList.add('no-winning');
+                        scoreSpan.textContent = `${noCount}/5`;
+                    } else if (winningVote === 'N/A') {
+                        scoreSpan.classList.add('tie');
+                        scoreSpan.textContent = `${naCount}/5`;
+                    } else if (winningVote === 'TIE') {
+                        scoreSpan.classList.add('tie');
+                        scoreSpan.textContent = 'TIE';
+                    }
+                }
+            });
+        }
+
+        function getWinningVote(yesCount, noCount, naCount) {
+            if (yesCount > noCount && yesCount > naCount) return 'YES';
+            if (noCount > yesCount && noCount > naCount) return 'NO';
+            if (naCount > yesCount && naCount > noCount) return 'N/A';
+            return 'TIE';
+        }
+
+        // ======================
+        // DASHBOARD FUNCTIONS
+        // ======================
+        function updateDashboard() {
+            const savedData = loadSavedData(appState.currentDate);
+            
+            let yesCount = 0;
+            let noCount = 0;
+            let naCount = 0;
+            let totalTasks = 75;
+            let undecidedCount = totalTasks;
+            
+            tasksStructure.forEach(category => {
+                category.tasks.forEach((_, taskIndex) => {
+                    const taskId = `${category.id}-${taskIndex}`;
+                    const status = savedData[taskId] || 'UNDECIDED';
+                    
+                    if (status === 'YES') {
+                        yesCount++;
+                        undecidedCount--;
+                    } else if (status === 'NO') {
+                        noCount++;
+                        undecidedCount--;
+                    } else if (status === 'N/A') {
+                        naCount++;
+                        undecidedCount--;
+                    }
+                });
+            });
+            
+            document.getElementById('count-yes').textContent = yesCount;
+            document.getElementById('count-no').textContent = noCount;
+            document.getElementById('count-na').textContent = naCount;
+            document.getElementById('count-undecided').textContent = undecidedCount;
+            
+            const applicableTasks = totalTasks - naCount;
+            const yesPercent = applicableTasks > 0 ? Math.round((yesCount / applicableTasks) * 100) : 0;
+            const noPercent = applicableTasks > 0 ? Math.round((noCount / applicableTasks) * 100) : 0;
+            const naPercent = Math.round((naCount / totalTasks) * 100);
+            const undecidedPercent = Math.round((undecidedCount / totalTasks) * 100);
+            
+            document.getElementById('percent-yes').textContent = `${yesPercent}%`;
+            document.getElementById('percent-no').textContent = `${noPercent}%`;
+            document.getElementById('percent-na').textContent = `${naPercent}%`;
+            document.getElementById('percent-undecided').textContent = `${undecidedPercent}%`;
+            
+            const scorePercent = applicableTasks > 0 ? Math.round((yesCount / applicableTasks) * 100) : 0;
+            document.getElementById('overall-percent').textContent = `${scorePercent}%`;
+            
+            const yesterdayData = getYesterdayData();
+            update270ProgressBar(yesCount, noCount, naCount, undecidedCount, totalTasks, yesterdayData);
+        }
+
+        function getYesterdayData() {
+            const today = getPhilippineDateFromString(appState.currentDate);
+            const yesterday = new Date(today);
+            yesterday.setDate(yesterday.getDate() - 1);
+            const yesterdayDateString = yesterday.toISOString().split('T')[0];
+            
+            const yesterdaySaved = localStorage.getItem(`cembranis_data_${yesterdayDateString}`);
+            if (yesterdaySaved) {
+                try {
+                    const yesterdayData = JSON.parse(yesterdaySaved);
+                    
+                    let yesCount = 0;
+                    let noCount = 0;
+                    let naCount = 0;
+                    
+                    tasksStructure.forEach(category => {
+                        category.tasks.forEach((_, taskIndex) => {
+                            const taskId = `${category.id}-${taskIndex}`;
+                            const status = yesterdayData[taskId] || 'UNDECIDED';
+                            
+                            if (status === 'YES') yesCount++;
+                            else if (status === 'NO') noCount++;
+                            else if (status === 'N/A') naCount++;
+                        });
+                    });
+                    
+                    return {
+                        date: yesterdayDateString,
+                        yesCount: yesCount,
+                        noCount: noCount,
+                        naCount: naCount,
+                        data: yesterdayData
+                    };
+                } catch (e) {
+                    console.error('Error parsing yesterday data:', e);
+                }
+            }
+            
+            return null;
+        }
+
+        function update270ProgressBar(yesCount, noCount, naCount, undecidedCount, totalTasks, yesterdayData) {
+            const progressBar = document.getElementById('progress-bar-270');
+            progressBar.innerHTML = '';
+            
+            const yesPercent = (yesCount / totalTasks) * 100;
+            const naPercent = (naCount / totalTasks) * 100;
+            const undecidedPercent = (undecidedCount / totalTasks) * 100;
+            const noPercent = (noCount / totalTasks) * 100;
+            
+            const yesterdayContainer = document.createElement('div');
+            yesterdayContainer.className = 'progress-yesterday';
+            
+            if (yesterdayData) {
+                const yesterdayYesPercent = (yesterdayData.yesCount / totalTasks) * 100;
+                const yesterdayNoPercent = (yesterdayData.noCount / totalTasks) * 100;
+                const yesterdayNaPercent = (yesterdayData.naCount / totalTasks) * 100;
+                
+                if (yesterdayData.yesCount > 0) {
+                    const yesterdayYesSegment = document.createElement('div');
+                    yesterdayYesSegment.className = 'yesterday-yes';
+                    yesterdayYesSegment.style.width = `${yesterdayYesPercent}%`;
+                    yesterdayContainer.appendChild(yesterdayYesSegment);
+                }
+                
+                if (yesterdayData.noCount > 0) {
+                    const yesterdayNoSegment = document.createElement('div');
+                    yesterdayNoSegment.className = 'yesterday-no';
+                    yesterdayNoSegment.style.width = `${yesterdayNoPercent}%`;
+                    yesterdayNoSegment.style.left = `${yesterdayYesPercent}%`;
+                    yesterdayContainer.appendChild(yesterdayNoSegment);
+                }
+                
+                if (yesterdayData.naCount > 0) {
+                    const yesterdayNaSegment = document.createElement('div');
+                    yesterdayNaSegment.className = 'yesterday-na';
+                    yesterdayNaSegment.style.width = `${yesterdayNaPercent}%`;
+                    yesterdayNaSegment.style.left = `${yesterdayYesPercent + yesterdayNoPercent}%`;
+                    yesterdayContainer.appendChild(yesterdayNaSegment);
+                }
+                
+                const todayContainer = document.createElement('div');
+                todayContainer.className = 'progress-today';
+                
+                if (yesCount > 0) {
+                    const yesSegment = document.createElement('div');
+                    yesSegment.className = 'progress-segment progress-yes';
+                    yesSegment.style.width = `${yesPercent}%`;
+                    todayContainer.appendChild(yesSegment);
+                }
+                
+                if (naCount > 0) {
+                    const naSegment = document.createElement('div');
+                    naSegment.className = 'progress-segment progress-na';
+                    naSegment.style.width = `${naPercent}%`;
+                    todayContainer.appendChild(naSegment);
+                }
+                
+                if (undecidedCount > 0) {
+                    const undecidedSegment = document.createElement('div');
+                    undecidedSegment.className = 'progress-segment progress-undecided';
+                    undecidedSegment.style.width = `${undecidedPercent}%`;
+                    todayContainer.appendChild(undecidedSegment);
+                }
+                
+                if (noCount > 0) {
+                    const noSegment = document.createElement('div');
+                    noSegment.className = 'progress-segment progress-no';
+                    noSegment.style.width = `${noPercent}%`;
+                    todayContainer.appendChild(noSegment);
+                }
+                
+                progressBar.appendChild(yesterdayContainer);
+                progressBar.appendChild(todayContainer);
+                
+            } else {
+                const todayContainer = document.createElement('div');
+                todayContainer.className = 'progress-today';
+                
+                if (yesCount > 0) {
+                    const yesSegment = document.createElement('div');
+                    yesSegment.className = 'progress-segment progress-yes';
+                    yesSegment.style.width = `${yesPercent}%`;
+                    todayContainer.appendChild(yesSegment);
+                }
+                
+                if (naCount > 0) {
+                    const naSegment = document.createElement('div');
+                    naSegment.className = 'progress-segment progress-na';
+                    naSegment.style.width = `${naPercent}%`;
+                    todayContainer.appendChild(naSegment);
+                }
+                
+                if (undecidedCount > 0) {
+                    const undecidedSegment = document.createElement('div');
+                    undecidedSegment.className = 'progress-segment progress-undecided';
+                    undecidedSegment.style.width = `${undecidedPercent}%`;
+                    todayContainer.appendChild(undecidedSegment);
+                }
+                
+                if (noCount > 0) {
+                    const noSegment = document.createElement('div');
+                    noSegment.className = 'progress-segment progress-no';
+                    noSegment.style.width = `${noPercent}%`;
+                    todayContainer.appendChild(noSegment);
+                }
+                
+                progressBar.appendChild(todayContainer);
+            }
+            
+            document.getElementById('label-yes').textContent = yesCount;
+            document.getElementById('label-na').textContent = naCount;
+            document.getElementById('label-undecided').textContent = undecidedCount;
+            document.getElementById('label-no').textContent = noCount;
+        }
+
+        // ======================
+        // HISTORY FUNCTIONS
+        // ======================
+        function saveProgress() {
+            const savedData = loadSavedData(appState.currentDate);
+            
+            let yesCount = 0;
+            let noCount = 0;
+            let naCount = 0;
+            let totalTasks = 75;
+            
+            tasksStructure.forEach(category => {
+                category.tasks.forEach((_, taskIndex) => {
+                    const taskId = `${category.id}-${taskIndex}`;
+                    const status = savedData[taskId] || 'UNDECIDED';
+                    
+                    if (status === 'YES') yesCount++;
+                    else if (status === 'NO') noCount++;
+                    else if (status === 'N/A') naCount++;
+                });
+            });
+            
+            const applicableTasks = totalTasks - naCount;
+            const scorePercent = applicableTasks > 0 ? Math.round((yesCount / applicableTasks) * 100) : 0;
+            
+            const historyEntry = {
+                date: appState.currentDate,
+                formattedDate: formatDate(appState.currentDate),
+                yesCount: yesCount,
+                noCount: noCount,
+                naCount: naCount,
+                scorePercent: scorePercent,
+                totalTasks: totalTasks,
+                applicableTasks: applicableTasks,
+                data: savedData
+            };
+            
+            appState.history[appState.currentDate] = historyEntry;
+            
+            localStorage.setItem(`cembranis_data_${appState.currentDate}`, JSON.stringify(savedData));
+            localStorage.setItem('cembranis_history', JSON.stringify(appState.history));
+            saveState();
+            
+            alert(`Progress saved for ${formatDate(appState.currentDate)}!\nScore: ${scorePercent}%`);
+            
+            if (document.getElementById('history-page')?.classList.contains('active')) {
+                loadHistory();
+            }
+            
+            if (document.getElementById('analysis-page')?.classList.contains('active')) {
+                loadAnalysisData();
+            }
+        }
+
+        function loadHistory() {
+            const historyGrid = document.getElementById('history-grid');
+            if (!historyGrid) return;
+            
+            historyGrid.innerHTML = '';
+            appState.selectedHistoryDate = null;
+            
+            const historyEntries = Object.values(appState.history);
+            historyEntries.sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            if (historyEntries.length === 0) {
+                historyGrid.innerHTML = '<div style="color: #b3b3b3; text-align: center; padding: 40px; grid-column: 1 / -1;">No saved progress yet. Use the Tracker to save your first entry.</div>';
+                return;
+            }
+            
+            historyEntries.forEach(entry => {
+                const historyCard = document.createElement('div');
+                historyCard.className = 'history-card';
+                historyCard.dataset.date = entry.date;
+                
+                if (appState.selectedHistoryDate === entry.date) {
+                    historyCard.style.borderColor = '#e50914';
+                }
+                
+                historyCard.addEventListener('click', function() {
+                    document.querySelectorAll('.history-card').forEach(card => {
+                        card.style.borderColor = '#333';
+                    });
+                    this.style.borderColor = '#e50914';
+                    appState.selectedHistoryDate = entry.date;
+                });
+                
+                const dateDiv = document.createElement('div');
+                dateDiv.className = 'history-date';
+                dateDiv.textContent = entry.formattedDate;
+                
+                const statsDiv = document.createElement('div');
+                statsDiv.className = 'history-stats';
+                
+                const yesPercent = entry.applicableTasks > 0 ? Math.round((entry.yesCount / entry.applicableTasks) * 100) : 0;
+                const noPercent = entry.applicableTasks > 0 ? Math.round((entry.noCount / entry.applicableTasks) * 100) : 0;
+                const naPercent = Math.round((entry.naCount / entry.totalTasks) * 100);
+                
+                const winningVote = getWinningVote(entry.yesCount, entry.noCount, entry.naCount);
+                
+                const yesStat = createHistoryStat('YES', entry.yesCount, yesPercent, winningVote === 'YES');
+                const noStat = createHistoryStat('NO', entry.noCount, noPercent, winningVote === 'NO');
+                const naStat = createHistoryStat('N/A', entry.naCount, naPercent, winningVote === 'N/A');
+                
+                statsDiv.appendChild(yesStat);
+                statsDiv.appendChild(noStat);
+                statsDiv.appendChild(naStat);
+                
+                const scoreDiv = document.createElement('div');
+                scoreDiv.className = 'history-score';
+                scoreDiv.textContent = `${entry.scorePercent}%`;
+                
+                historyCard.appendChild(dateDiv);
+                historyCard.appendChild(statsDiv);
+                historyCard.appendChild(scoreDiv);
+                historyGrid.appendChild(historyCard);
+            });
+        }
+
+        function createHistoryStat(label, count, percent, isWinning) {
+            const statDiv = document.createElement('div');
+            statDiv.className = 'history-stat';
+            
+            const countSpan = document.createElement('span');
+            countSpan.className = 'stat-count';
+            countSpan.textContent = count;
+            
+            const percentSpan = document.createElement('span');
+            percentSpan.className = `stat-percent ${label.toLowerCase().replace('/', '')}-percent ${isWinning ? 'winning' : ''}`;
+            percentSpan.textContent = `(${percent}%)`;
+            
+            statDiv.appendChild(countSpan);
+            statDiv.appendChild(percentSpan);
+            
+            return statDiv;
+        }
+
+        function viewSelectedHistory() {
+            if (!appState.selectedHistoryDate) {
+                alert('Please select a history entry first by clicking on it.');
+                return;
+            }
+            
+            const entry = appState.history[appState.selectedHistoryDate];
+            if (entry) {
+                alert(`Viewing entry for ${entry.formattedDate}\n\nYes: ${entry.yesCount} (${Math.round((entry.yesCount / entry.applicableTasks) * 100)}%)\nNo: ${entry.noCount} (${Math.round((entry.noCount / entry.applicableTasks) * 100)}%)\nN/A: ${entry.naCount} (${Math.round((entry.naCount / entry.totalTasks) * 100)}%)\n\nScore: ${entry.scorePercent}%`);
+            }
+        }
+
+        function editSelectedHistory() {
+            if (!appState.selectedHistoryDate) {
+                alert('Please select a history entry first by clicking on it.');
+                return;
+            }
+            
+            const entry = appState.history[appState.selectedHistoryDate];
+            if (entry) {
+                if (confirm(`Edit entry for ${entry.formattedDate}? This will switch to Tracker page with this date's data.`)) {
+                    appState.currentDate = appState.selectedHistoryDate;
+                    
+                    document.getElementById('date-picker').value = appState.currentDate;
+                    document.getElementById('tracker-date').textContent = `Date: ${formatDate(appState.currentDate)}`;
+                    
+                    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+                    document.querySelector('[data-page="tracker"]').classList.add('active');
+                    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+                    document.getElementById('tracker-page').classList.add('active');
+                    
+                    loadPreviousDayVotes();
+                    loadTasks();
+                    updateDashboard();
+                    
+                    setTimeout(() => {
+                        focusFirstTask();
+                    }, 100);
+                }
+            }
+        }
+
+        function loadSelectedHistory() {
+            if (!appState.selectedHistoryDate) {
+                alert('Please select a history entry first by clicking on it.');
+                return;
+            }
+            
+            const entry = appState.history[appState.selectedHistoryDate];
+            if (entry) {
+                if (confirm(`Load progress from ${entry.formattedDate} to today? This will overwrite today's progress.`)) {
+                    appState.tasksData[appState.currentDate] = entry.data;
+                    loadTasks();
+                    updateDashboard();
+                    alert(`Progress loaded from ${entry.formattedDate}`);
+                    
+                    setTimeout(() => {
+                        focusFirstTask();
+                    }, 100);
+                }
+            }
+        }
+
+        function deleteSelectedHistory() {
+            if (!appState.selectedHistoryDate) {
+                alert('Please select a history entry first by clicking on it.');
+                return;
+            }
+            
+            if (confirm(`Delete progress for ${formatDate(appState.selectedHistoryDate)}?`)) {
+                delete appState.history[appState.selectedHistoryDate];
+                localStorage.removeItem(`cembranis_data_${appState.selectedHistoryDate}`);
+                localStorage.setItem('cembranis_history', JSON.stringify(appState.history));
+                loadHistory();
+                
+                if (appState.currentDate === appState.selectedHistoryDate) {
+                    loadTasks();
+                    updateDashboard();
+                }
+                
+                appState.selectedHistoryDate = null;
+            }
+        }
+
+        // ======================
+        // STATISTICS FUNCTIONS
+        // ======================
+        function loadStatistics() {
+            const historyEntries = Object.values(appState.history);
+            const period = document.querySelector('.period-btn.active').dataset.period;
+            
+            if (historyEntries.length === 0) {
+                document.getElementById('statistics-grid').innerHTML = '<div style="color: #b3b3b3; text-align: center; padding: 40px; grid-column: 1 / -1;">No data available. Save some progress first.</div>';
+                updateStatsProgressBar(0, 0, 0, 75, 75);
+                return;
+            }
+            
+            let filteredEntries = [];
+            const now = getPhilippineDate();
+            
+            if (period === 'weekly') {
+                const weekAgo = new Date(now);
+                weekAgo.setDate(weekAgo.getDate() - 7);
+                filteredEntries = historyEntries.filter(entry => {
+                    const entryDate = getPhilippineDateFromString(entry.date);
+                    return entryDate >= weekAgo;
+                });
+            } else if (period === 'monthly') {
+                const monthAgo = new Date(now);
+                monthAgo.setMonth(monthAgo.getMonth() - 1);
+                filteredEntries = historyEntries.filter(entry => {
+                    const entryDate = getPhilippineDateFromString(entry.date);
+                    return entryDate >= monthAgo;
+                });
+            } else {
+                filteredEntries = historyEntries;
+            }
+            
+            let totalYes = 0;
+            let totalNo = 0;
+            let totalNA = 0;
+            let totalEntries = filteredEntries.length;
+            
+            filteredEntries.forEach(entry => {
+                totalYes += entry.yesCount;
+                totalNo += entry.noCount;
+                totalNA += entry.naCount;
+            });
+            
+            const totalTasksForPeriod = totalEntries * 75;
+            const totalUndecidedForPeriod = totalTasksForPeriod - totalYes - totalNo - totalNA;
+            
+            const avgYes = totalEntries > 0 ? Math.round(totalYes / totalEntries) : 0;
+            const avgNo = totalEntries > 0 ? Math.round(totalNo / totalEntries) : 0;
+            const avgNA = totalEntries > 0 ? Math.round(totalNA / totalEntries) : 0;
+            const avgUndecided = 75 - avgYes - avgNo - avgNA;
+            
+            updateStatsProgressBar(totalYes, totalNo, totalNA, totalUndecidedForPeriod, totalTasksForPeriod);
+            displayStatisticsCards(filteredEntries, period);
+        }
+
+        function updateStatsProgressBar(yesCount, noCount, naCount, undecidedCount, totalTasks) {
+            const progressBar = document.getElementById('stats-progress-bar-270');
+            progressBar.innerHTML = '';
+            
+            const yesPercent = (yesCount / totalTasks) * 100;
+            const naPercent = (naCount / totalTasks) * 100;
+            const undecidedPercent = (undecidedCount / totalTasks) * 100;
+            const noPercent = (noCount / totalTasks) * 100;
+            
+            if (yesCount > 0) {
+                const yesSegment = document.createElement('div');
+                yesSegment.className = 'progress-segment progress-yes';
+                yesSegment.style.width = `${yesPercent}%`;
+                progressBar.appendChild(yesSegment);
+            }
+            
+            if (naCount > 0) {
+                const naSegment = document.createElement('div');
+                naSegment.className = 'progress-segment progress-na';
+                naSegment.style.width = `${naPercent}%`;
+                progressBar.appendChild(naSegment);
+            }
+            
+            if (undecidedCount > 0) {
+                const undecidedSegment = document.createElement('div');
+                undecidedSegment.className = 'progress-segment progress-undecided';
+                undecidedSegment.style.width = `${undecidedPercent}%`;
+                progressBar.appendChild(undecidedSegment);
+            }
+            
+            if (noCount > 0) {
+                const noSegment = document.createElement('div');
+                noSegment.className = 'progress-segment progress-no';
+                noSegment.style.width = `${noPercent}%`;
+                progressBar.appendChild(noSegment);
+            }
+            
+            const applicableTasks = totalTasks - naCount;
+            const scorePercent = applicableTasks > 0 ? Math.round((yesCount / applicableTasks) * 100) : 0;
+            
+            document.getElementById('stats-overall-percent').textContent = `${scorePercent}%`;
+            document.getElementById('stats-label-yes').textContent = yesCount;
+            document.getElementById('stats-label-na').textContent = naCount;
+            document.getElementById('stats-label-undecided').textContent = undecidedCount;
+            document.getElementById('stats-label-no').textContent = noCount;
+        }
+
+        function displayStatisticsCards(entries, period) {
+            const grid = document.getElementById('statistics-grid');
+            grid.innerHTML = '';
+            
+            if (entries.length === 0) return;
+            
+            const periodGroups = {};
+            
+            if (period === 'weekly') {
+                entries.forEach(entry => {
+                    const date = getPhilippineDateFromString(entry.date);
+                    const weekStart = new Date(date);
+                    weekStart.setDate(date.getDate() - date.getDay());
+                    const weekKey = weekStart.toISOString().split('T')[0];
+                    
+                    if (!periodGroups[weekKey]) {
+                        periodGroups[weekKey] = {
+                            dates: [],
+                            yes: 0,
+                            no: 0,
+                            na: 0,
+                            count: 0
+                        };
+                    }
+                    
+                    periodGroups[weekKey].dates.push(entry.formattedDate);
+                    periodGroups[weekKey].yes += entry.yesCount;
+                    periodGroups[weekKey].no += entry.noCount;
+                    periodGroups[weekKey].na += entry.naCount;
+                    periodGroups[weekKey].count++;
+                });
+            } else if (period === 'monthly') {
+                entries.forEach(entry => {
+                    const date = getPhilippineDateFromString(entry.date);
+                    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                    
+                    if (!periodGroups[monthKey]) {
+                        periodGroups[monthKey] = {
+                            dates: [],
+                            yes: 0,
+                            no: 0,
+                            na: 0,
+                            count: 0
+                        };
+                    }
+                    
+                    periodGroups[monthKey].dates.push(entry.formattedDate);
+                    periodGroups[monthKey].yes += entry.yesCount;
+                    periodGroups[monthKey].no += entry.noCount;
+                    periodGroups[monthKey].na += entry.naCount;
+                    periodGroups[monthKey].count++;
+                });
+            } else {
+                entries.forEach(entry => {
+                    const date = getPhilippineDateFromString(entry.date);
+                    const year = date.getFullYear().toString();
+                    if (!periodGroups[year]) {
+                        periodGroups[year] = {
+                            dates: [],
+                            yes: 0,
+                            no: 0,
+                            na: 0,
+                            count: 0
+                        };
+                    }
+                    
+                    periodGroups[year].dates.push(entry.formattedDate);
+                    periodGroups[year].yes += entry.yesCount;
+                    periodGroups[year].no += entry.noCount;
+                    periodGroups[year].na += entry.naCount;
+                    periodGroups[year].count++;
+                });
+            }
+            
+            Object.entries(periodGroups).forEach(([key, data]) => {
+                const avgYes = Math.round(data.yes / data.count);
+                const avgNo = Math.round(data.no / data.count);
+                const avgNA = Math.round(data.na / data.count);
+                const applicableTasks = 75 - avgNA;
+                const scorePercent = applicableTasks > 0 ? Math.round((avgYes / applicableTasks) * 100) : 0;
+                
+                const totalTasksForPeriod = data.count * 75;
+                const totalYesForPeriod = data.yes;
+                const totalNoForPeriod = data.no;
+                const totalNAForPeriod = data.na;
+                const totalUndecidedForPeriod = totalTasksForPeriod - totalYesForPeriod - totalNoForPeriod - totalNAForPeriod;
+                
+                const card = document.createElement('div');
+                card.className = 'history-card';
+                
+                let title = '';
+                let subtitle = '';
+                if (period === 'weekly') {
+                    const startDate = new Date(key);
+                    const endDate = new Date(startDate);
+                    endDate.setDate(endDate.getDate() + 6);
+                    title = `${startDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} - ${endDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}`;
+                    subtitle = `${data.count} days, ${totalTasksForPeriod} total tasks`;
+                } else if (period === 'monthly') {
+                    const [year, month] = key.split('-');
+                    const date = new Date(year, parseInt(month) - 1, 1);
+                    title = date.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+                    subtitle = `${data.count} days, ${totalTasksForPeriod} total tasks`;
+                } else {
+                    title = `Year ${key}`;
+                    subtitle = `${data.count} days, ${totalTasksForPeriod} total tasks`;
+                }
+                
+                const dateDiv = document.createElement('div');
+                dateDiv.className = 'history-date';
+                dateDiv.textContent = title;
+                
+                const subtitleDiv = document.createElement('div');
+                subtitleDiv.style.color = '#b3b3b3';
+                subtitleDiv.style.fontSize = '12px';
+                subtitleDiv.style.marginBottom = '8px';
+                subtitleDiv.textContent = subtitle;
+                
+                const statsDiv = document.createElement('div');
+                statsDiv.className = 'history-stats';
+                
+                const avgApplicableTasks = 75 - avgNA;
+                const yesPercent = avgApplicableTasks > 0 ? Math.round((avgYes / avgApplicableTasks) * 100) : 0;
+                const noPercent = avgApplicableTasks > 0 ? Math.round((avgNo / avgApplicableTasks) * 100) : 0;
+                const naPercent = Math.round((avgNA / 75) * 100);
+                
+                const winningVote = getWinningVote(avgYes, avgNo, avgNA);
+                
+                const yesStat = createHistoryStat('YES', avgYes, yesPercent, winningVote === 'YES');
+                const noStat = createHistoryStat('NO', avgNo, noPercent, winningVote === 'NO');
+                const naStat = createHistoryStat('N/A', avgNA, naPercent, winningVote === 'N/A');
+                
+                statsDiv.appendChild(yesStat);
+                statsDiv.appendChild(noStat);
+                statsDiv.appendChild(naStat);
+                
+                const scoreDiv = document.createElement('div');
+                scoreDiv.className = 'history-score';
+                scoreDiv.textContent = `${scorePercent}%`;
+                scoreDiv.title = `Average daily score (Total: ${totalYesForPeriod} Yes, ${totalNoForPeriod} No, ${totalNAForPeriod} N/A)`;
+                
+                card.appendChild(dateDiv);
+                card.appendChild(subtitleDiv);
+                card.appendChild(statsDiv);
+                card.appendChild(scoreDiv);
+                grid.appendChild(card);
+            });
+        }
+    </script>
+</body>
+</html>
